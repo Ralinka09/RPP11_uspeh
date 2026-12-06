@@ -1,6 +1,8 @@
 import csv
 from pathlib import Path
 
+from audio import create_audio, play_audio
+
 # CSV с измислените оценки за упражнението:
 # https://drive.google.com/file/d/1k76KkRz9iKRKrxuvGJ0Hk-kSg-smFhUf/view?usp=drivesdk
 
@@ -17,11 +19,32 @@ def main():
         students = list(csv.DictReader(source))
     print(f"Заредени ученици: {len(students)}")
 
-    # 1. За всеки ученик преобразувай трите оценки в числа и пресметни средния успех.
-    # 2. Покажи класа, името и средния успех на всеки ученик.
-    # 3. Намери най-високия успех. Кои редове имат точно тази стойност?
-    # 4. Подай имената от тези редове на create_audio() от audio.py.
-    #    Пусни върнатия MP3 файл с play_audio().
+    results = []
+
+    for student in students:
+        grades = [int(student[subject]) for subject in SUBJECTS]
+        average = sum(grades) / len(grades)
+        results.append((student, average))
+        print(
+            f'{student["Клас"]} - {student["Име"]}: '
+            f'{average:.2f}'
+        )
+
+    highest_average = max(average for _, average in results)
+    top_students = [
+        student
+        for student, average in results
+        if average == highest_average
+    ]
+
+    print(f"\nНай-висок успех: {highest_average:.2f}")
+    print("Ученици:")
+    for student in top_students:
+        print(f'{student["Клас"]} - {student["Име"]}')
+
+    top_names = [student["Име"] for student in top_students]
+    audio_path = create_audio(top_names)
+    play_audio(audio_path)
 
 
 if __name__ == "__main__":
